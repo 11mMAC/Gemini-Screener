@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ledger • Stock screener</title>
+  <style>
+    :root {
+      --bg: #f5f7f7;
+      --surface: #ffffff;
+      --ink: #142c33;
+      --muted: #526e73;
+      --header-bg: #103439;
+      --header-muted: #c0d9d6;
+      --teal: #116f61;
+      --teal-dark: #0c564b;
+      --teal-soft: #ebf5f3;
+      --pill-bg: #e1f4ef;
+      --pill-ink: #156857;
+      --border: #dce4e4;
+      --control-border: #d4dfe0;
+      --th-bg: #eef4f4;
+      --th-ink: #27484c;
+      --row-div: #edf1f1;
+      --row-hover: #f7fbfa;
+      --link: #096f65;
+      --link-hover-bg: #dbf4ee;
+      --up: #008268;
+      --down: #ba4542;
+      --star: #c98a12;
+      --radius-card: 12px;
+      --radius-ctrl: 7px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 100%;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 10px 1.5%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--header-muted);
+    }
+
+    .font-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .font-controls button {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .font-controls button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .font-controls button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* Main layout */
+    main {
+      width: 97%;
+      max-width: 1680px;
+      margin: 16px auto 28px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 16px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .universe-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .coverage-line {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    /* Form Controls & Buttons */
+    button,
+    select,
+    input {
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    .btn,
+    select,
+    input[type="number"],
+    input[type="search"] {
+      background: var(--surface);
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-ctrl);
+      padding: 7px 11px;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .btn {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--teal-soft);
+      border-color: #b7d2ce;
+    }
+
+    .btn.primary {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .btn.primary:hover {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+      color: #ffffff;
+    }
+
+    .btn.on {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    /* Fix hover contrast bug on active buttons */
+    .btn.on:hover {
+      background: var(--teal-dark);
+      color: #ffffff;
+      border-color: var(--teal-dark);
+    }
+
+    .btn .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--pill-ink);
+    }
+
+    .btn.on .badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    select:focus,
+    input:focus,
+    button:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 1px;
+    }
+
+    /* Market Cap Bands */
+    #sizes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .size-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--control-border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .size-btn strong {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .size-btn span {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .size-btn:hover {
+      background: var(--teal-soft);
+      border-color: #b7d2ce;
+    }
+
+    .size-btn.on {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .size-btn.on span {
+      color: #d6efea;
+    }
+
+    .size-btn.on:hover {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+      color: #ffffff;
+    }
+
+    /* Strategy Presets */
+    #presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* Workspace Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 13.5rem minmax(0, 1fr);
+      gap: clamp(12px, 1.2vw, 22px);
+      align-items: start;
+    }
+
+    aside,
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 14px;
+    }
+
+    aside {
+      position: sticky;
+      top: 12px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .filter-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      padding: 6px 9px;
+      font-size: 0.84rem;
+    }
+
+    .sidebar-toggle {
+      width: 100%;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      padding: 7px 10px;
+    }
+
+    .sidebar-toggle.hidden {
+      display: none;
+    }
+
+    /* Results Header */
+    .results-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .results-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #count {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--pill-ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .results-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #q {
+      min-width: 190px;
+      padding: 6px 10px;
+    }
+
+    #assessment {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0 0 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .change-notice {
+      font-size: 0.83rem;
+      color: var(--muted);
+      background: var(--teal-soft);
+      border: 1px solid #cce3df;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .change-notice.show {
+      display: block;
+    }
+
+    /* Data Table */
+    .scroll {
+      overflow: auto;
+      max-height: 65vh;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--th-bg);
+      color: var(--th-ink);
+      font-weight: 700;
+      font-size: 0.77rem;
+      text-align: right;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    thead th:first-child {
+      text-align: left;
+      z-index: 3;
+      left: 0;
+      position: sticky;
+    }
+
+    thead th.text-col {
+      text-align: left;
+    }
+
+    thead th:hover {
+      background: #e2ecec;
+    }
+
+    thead th .sort-ind {
+      margin-left: 4px;
+      color: var(--teal);
+      font-size: 0.76rem;
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--row-div);
+      text-align: right;
+      white-space: nowrap;
+      background: var(--surface);
+    }
+
+    tbody td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      max-width: 240px;
+      white-space: normal;
+    }
+
+    tbody td.text-col {
+      text-align: left;
+    }
+
+    tbody tr:hover td {
+      background: var(--row-hover);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .company-cell {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      padding: 0 2px;
+      font-size: 1rem;
+      line-height: 1.1;
+      cursor: pointer;
+      color: #8aa2a6;
+      flex-shrink: 0;
+    }
+
+    .star-btn:hover {
+      color: var(--star);
+    }
+
+    .star-btn.starred {
+      color: var(--star);
+    }
+
+    .company-meta {
+      min-width: 0;
+    }
+
+    .company-top {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ticker {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .exch-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #eef4f4;
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    .company-link {
+      display: inline-block;
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-size: 0.8rem;
+      border-radius: 4px;
+      padding: 1px 3px;
+      margin-left: -3px;
+    }
+
+    .company-link:hover {
+      color: var(--header-bg);
+      background: var(--link-hover-bg);
+    }
+
+    .up {
+      color: var(--up);
+      font-weight: 600;
+    }
+
+    .down {
+      color: var(--down);
+      font-weight: 600;
+    }
+
+    .muted-dash {
+      color: #93a7aa;
+    }
+
+    .empty-state {
+      text-align: center !important;
+      padding: 28px 16px !important;
+      color: var(--muted);
+      white-space: normal !important;
+    }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    #more.hidden {
+      display: none;
+    }
+
+    /* Details disclosure */
+    details {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    details p {
+      margin: 8px 0 0;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      box-shadow: 0 8px 24px rgba(16, 52, 57, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1150px) {
+      thead th:first-child,
+      tbody td:first-child {
+        position: static;
+      }
+    }
+
+    @media (max-width: 820px) {
+      #sizes {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+      }
+
+      .filter-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sidebar-toggle {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .filter-list {
+        grid-template-columns: 1fr;
+      }
+
+      #q {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="#6ee7d4" stroke-width="2" />
+        <path d="M7 15.5L10.5 11.5L13.5 13.8L17.2 8.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>Ledger</span>
+    </div>
+    <div class="header-right">
+      <span id="snapshotDate">Snapshot: Dec 19, 12:51 AM EST</span>
+      <span class="font-controls">
+        <span>Text size</span>
+        <button type="button" id="fontDown" aria-label="Decrease text size">A−</button>
+        <button type="button" id="fontUp" aria-label="Increase text size">A+</button>
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <div class="top-bar">
+      <h1>Stock screener</h1>
+      <div class="universe-controls">
+        <select id="market" aria-label="Market universe">
+          <option value="NASDAQ + NYSE" selected>NASDAQ + NYSE</option>
+          <option value="NYSE">NYSE</option>
+          <option value="NASDAQ">NASDAQ</option>
+          <option value="S&P 500">S&amp;P 500</option>
+          <option value="Nasdaq-100">Nasdaq-100</option>
+          <option value="Dow 30">Dow 30</option>
+          <option value="OTC only">OTC only</option>
+        </select>
+        <button type="button" class="btn" id="etfToggle" aria-pressed="false">Include ETFs · Off</button>
+        <button type="button" class="btn" id="importBtn">Import CSV / JSON</button>
+        <input type="file" id="importFile" accept=".csv,.json" hidden />
+        <button type="button" class="btn primary" id="exportCsv">Export CSV</button>
+      </div>
+    </div>
+
+    <p class="coverage-line" id="coverage"></p>
+
+    <section id="sizes" aria-label="Market capitalization bands">
+      <button type="button" class="size-btn" data-size="small">
+        <strong>Small cap</strong>
+        <span>$300M to under $2B</span>
+      </button>
+      <button type="button" class="size-btn" data-size="mid">
+        <strong>Mid cap</strong>
+        <span>$2B to under $10B</span>
+      </button>
+      <button type="button" class="size-btn" data-size="large">
+        <strong>Large cap</strong>
+        <span>$10B and above</span>
+      </button>
+      <button type="button" class="size-btn on" data-size="all">
+        <strong>All sizes</strong>
+        <span>No size limits</span>
+      </button>
+    </section>
+
+    <nav id="presets" aria-label="Strategy presets">
+      <button type="button" class="btn" data-preset="value">Value <span class="badge" id="cnt-value">0</span></button>
+      <button type="button" class="btn" data-preset="quality">Quality <span class="badge" id="cnt-quality">0</span></button>
+      <button type="button" class="btn" data-preset="income">Income <span class="badge" id="cnt-income">0</span></button>
+      <button type="button" class="btn" data-preset="all3">All three <span class="badge" id="cnt-all3">0</span></button>
+      <button type="button" class="btn on" data-preset="none">No strategy <span class="badge" id="cnt-none">0</span></button>
+      <button type="button" class="btn" data-preset="watchlist">☆ Watchlist <span class="badge" id="cnt-watchlist">0</span></button>
+    </nav>
+
+    <div class="grid">
+      <aside aria-label="Filters">
+        <div class="panel-head">
+          <h3>Filters</h3>
+          <button type="button" class="btn" id="reset">Reset</button>
+        </div>
+        <div class="filter-list">
+          <button type="button" class="btn sidebar-toggle" id="otcToggle" aria-pressed="false">
+            <span>Include OTC</span>
+            <span id="otcState">Off</span>
+          </button>
+
+          <div class="field">
+            <label for="sector">Home country</label>
+            <select id="sector"></select>
+          </div>
+          <div class="field">
+            <label for="securityType">Security type</label>
+            <select id="securityType"></select>
+          </div>
+          <div class="field">
+            <label for="businessSector">Sector</label>
+            <select id="businessSector"></select>
+          </div>
+          <div class="field">
+            <label for="industry">Industry</label>
+            <select id="industry"></select>
+          </div>
+
+          <div class="field">
+            <label for="f5">Min market cap ($B)</label>
+            <input type="number" id="f5" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f15">Market cap below ($B)</label>
+            <input type="number" id="f15" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f6" id="lbl-f6">Max P/E</label>
+            <input type="number" id="f6" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f7">Max P/B</label>
+            <input type="number" id="f7" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f4">Min yield (%)</label>
+            <input type="number" id="f4" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f14">Max yield (%)</label>
+            <input type="number" id="f14" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f8">Operating margin above (%)</label>
+            <input type="number" id="f8" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f9">Min revenue ($B)</label>
+            <input type="number" id="f9" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f16">Min avg daily $ vol ($M)</label>
+            <input type="number" id="f16" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f17">Max debt/EBITDA</label>
+            <input type="number" id="f17" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f19">Max dividend payout (%)</label>
+            <input type="number" id="f19" step="any" placeholder="Any" />
+          </div>
+          <div class="field">
+            <label for="f23">Max volatility (1M, %)</label>
+            <input type="number" id="f23" step="any" placeholder="Any" />
+          </div>
+        </div>
+      </aside>
+
+      <article aria-label="Matching securities">
+        <div class="results-head">
+          <div class="results-title">
+            <h3>Matches</h3>
+            <span id="count">0</span>
+          </div>
+          <div class="results-tools">
+            <input type="search" id="q" placeholder="Search ticker or company…" aria-label="Search ticker or company" />
+            <select id="changeView" aria-label="Change view">
+              <option value="all" selected>All matches</option>
+              <option value="new">New matches since last refresh</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="assessment"></p>
+        <div id="changeNotice" class="change-notice">
+          First snapshot saved. New matches appear after the next data refresh (or after importing a newer CSV/JSON snapshot).
+        </div>
+
+        <div class="scroll" id="tableWrap">
+          <table>
+            <thead>
+              <tr id="headerRow"></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span id="showingInfo"></span>
+          <button type="button" class="btn hidden" id="more">Show 100 more</button>
+        </div>
+      </article>
+    </div>
+
+    <details>
+      <summary>Data sources, calculations and import/export format</summary>
+      <p>
+        This standalone rebuild mirrors the single-file <strong>Ledger • Stock screener</strong> architecture with 18 verified Dec 2026 sample listings spanning Value, Quality, Income, Small/Mid/Large caps, ETFs, and OTC ADRs. Missing values display as <code>—</code> and are tallied under <em>insufficient data</em> when a rule requires that metric.
+      </p>
+      <p>
+        Use <strong>Import CSV / JSON</strong> to load a full 23-column <code>screen.csv</code> export (or a JSON array of 24-element row tuples) directly in your browser—everything stays local with zero server calls. Clicking <strong>Export CSV</strong> downloads the currently filtered view with formula-injection escaping.
+      </p>
+    </details>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* Safe localStorage helpers */
+      const store = {
+        get(key, fallback) {
+          try {
+            const raw = window.localStorage.getItem(key);
+            return raw === null ? fallback : raw;
+          } catch (e) {
+            return fallback;
+          }
+        },
+        set(key, val) {
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (e) {
+            /* ignore storage restrictions */
+          }
+        }
+      };
+
+      /*
+       * 24-element positional tuple schema [0..23]:
+       * [0] ticker, [1] companyName, [2] country, [3] priceUsd, [4] yieldPct,
+       * [5] marketCapB, [6] pe, [7] pb, [8] opMarginPct, [9] revenueB,
+       * [10] exchange, [11] indexesCsv, [12] isEtf, [13] securityType,
+       * [14] businessSector, [15] industry, [16] avgDailyDollarVol3dM,
+       * [17] debtToEbitda, [18] interestCoverage, [19] payoutPct,
+       * [20] payoutBasis, [21] coverageFyEnd, [22] failedRuleFieldIndices[], [23] volatility1mPct
+       */
+      const RETRIEVED_ISO = '2026-12-19T05:51:00Z';
+      const INITIAL_ROWS = [
+        ['AAPL', 'Apple', 'United States', 337.76, 0.32, 4908.39, 37.14, 43.80, 33.26, 478.83, 'NASDAQ', 'S&P 500,Nasdaq-100,Dow 30', false, 'Common stock', 'Technology', 'Consumer Electronics', 29335.70, 0.50, null, 11.55, 'Free cash flow', '', [], 2.11],
+        ['GOOGL', 'Alphabet Inc. Class A Common Stock', 'United States', 279.92, null, 3441.34, null, null, null, null, 'NASDAQ', 'S&P 500,Nasdaq-100', false, 'Common stock', 'Communication Services', 'Internet Content & Information', 12075.86, 0.79, null, 54.20, 'Free cash flow', '', [], 3.57],
+        ['GOOG', 'Alphabet (Google)', 'United States', 278.61, 0.23, 3425.23, 14.48, 5.04, 33.32, 471.10, 'NASDAQ', 'S&P 500,Nasdaq-100', false, 'Common stock', 'Communication Services', 'Internet Content & Information', 9173.30, 0.79, null, 54.20, 'Free cash flow', '', [], 3.46],
+        ['NVDA', 'NVIDIA', 'United States', 141.22, 0.55, 3389.28, 27.82, 14.59, 75.98, 302.97, 'NASDAQ', 'S&P 500,Nasdaq-100,Dow 30', false, 'Common stock', 'Technology', 'Semiconductors', 48757.17, 0.16, null, 8.44, 'Free cash flow', '', [], 5.50],
+        ['MSFT', 'Microsoft', 'United States', 452.15, 0.83, 3357.75, 23.40, 7.09, 52.19, 346.45, 'NASDAQ', 'S&P 500,Nasdaq-100,Dow 30', false, 'Common stock', 'Technology', 'Software - Infrastructure', 19077.36, 0.65, null, 45.09, 'Free cash flow', '', [], 3.03],
+        ['XOM', 'Exxon Mobil', 'United States', 152.46, 2.60, 652.60, 16.46, 2.46, 12.88, 388.20, 'NYSE', 'S&P 500', false, 'Common stock', 'Energy', 'Oil & Gas Integrated', null, null, null, 42.39, 'Earnings', '', [], null],
+        ['JNJ', 'Johnson & Johnson', 'United States', 253.50, 2.11, 610.25, 38.50, 7.48, 26.59, 99.34, 'NYSE', 'S&P 500,Dow 30', false, 'Common stock', 'Healthcare', 'Drug Manufacturers - General', null, null, 19.03, 62.67, 'Free cash flow', '', [], null],
+        ['CVX', 'Chevron', 'United States', 198.44, 3.42, 406.60, 15.30, 2.09, 15.10, 226.30, 'NYSE', 'S&P 500,Dow 30', false, 'Common stock', 'Energy', 'Oil & Gas Integrated', null, null, null, 51.76, 'Earnings', '', [], null],
+        ['BAC', 'Bank of America', 'United States', 44.26, 2.90, 304.85, 10.52, 1.13, null, 114.88, 'NYSE', 'S&P 500', false, 'Common stock', 'Financials', 'Banks - Diversified', null, null, null, 30.48, 'Earnings', '', [], null],
+        ['VZ', 'Verizon Communications', 'United States', 48.40, 5.95, 197.20, 12.15, 1.89, 23.37, 139.39, 'NYSE', 'S&P 500,Dow 30', false, 'Common stock', 'Communication Services', 'Telecom Services', null, 3.66, null, 64.00, 'Earnings', '', [], null],
+        ['PFE', 'Pfizer', 'United States', 28.37, 5.99, 163.76, 37.89, null, null, null, 'NYSE', 'S&P 500', false, 'Common stock', 'Healthcare', 'Drug Manufacturers - General', null, null, null, null, '', '', [], null],
+        ['CMCSA', 'Comcast', 'United States', 26.38, 5.00, 93.68, 8.41, 1.02, 14.72, 123.01, 'NASDAQ', 'S&P 500,Nasdaq-100', false, 'Common stock', 'Communication Services', 'Telecom Services', 792.17, 2.60, null, 42.00, 'Earnings', '', [], null],
+        ['F', 'Ford Motor', 'United States', 11.58, 5.17, 46.36, null, 1.25, 0.93, 186.97, 'NYSE', 'S&P 500', false, 'Common stock', 'Consumer Cyclical', 'Auto Manufacturers', 664.02, null, null, null, '', '', [], null],
+        ['ALLY', 'Ally Financial', 'United States', 36.05, 3.88, 10.82, 8.26, 0.83, null, 8.00, 'NYSE', '', false, 'Common stock', 'Financials', 'Credit Services', 125.53, null, null, 32.04, 'Earnings', '', [], null],
+        ['WU', 'Western Union', 'United States', 6.34, 14.62, 1.98, 5.19, 2.19, null, 4.04, 'NYSE', '', false, 'Common stock', 'Financials', 'Credit Services', 33.01, null, 4.37, 76.00, 'Earnings', '', [], null],
+        ['VOO', 'Vanguard S&P 500 ETF', 'United States', 668.71, 1.11, 1040.00, 21.55, null, null, null, 'NYSE', '', true, 'ETF', '', '', null, null, null, null, '', '', [], 7.52],
+        ['SCHD', 'Schwab U.S. Dividend Equity ETF', 'United States', 34.24, 3.08, 119.82, 17.48, null, null, null, 'NYSE', '', true, 'ETF', '', '', null, null, null, 54.46, 'Earnings', '', [], null],
+        ['NSRGY', 'Nestlé S.A.', 'Switzerland', null, 3.98, null, null, null, null, null, 'OTC', '', false, 'ADR', 'Consumer Defensive', 'Packaged Foods', null, null, null, null, '', '', [], 5.64]
+      ];
+
+      let rows = INITIAL_ROWS.map((r) => r.slice());
+      let previousTickers = null;
+      let retrievedTimestamp = RETRIEVED_ISO;
+
+      /* Table column specification (14 displayed columns) */
+      const COLUMNS = [
+        { key: 0, label: 'Company', type: 'text' },
+        { key: 3, label: 'Price', type: 'currency' },
+        { key: 23, label: 'Volatility (1M) %', type: 'pct' },
+        { key: 5, label: 'Cap $B', type: 'num' },
+        { key: 6, label: 'P/E', type: 'num' },
+        { key: 7, label: 'P/B', type: 'num' },
+        { key: 4, label: 'Yield %', type: 'yield' },
+        { key: 8, label: 'Op. margin %', type: 'pct' },
+        { key: 9, label: 'Revenue $B', type: 'num' },
+        { key: 13, label: 'Security type', type: 'text' },
+        { key: 16, label: 'Avg $ volume (3 days, $M)', type: 'num' },
+        { key: 17, label: 'Debt/EBITDA', type: 'num' },
+        { key: 19, label: 'Payout %', type: 'pct' },
+        { key: 20, label: 'Payout basis', type: 'text' }
+      ];
+
+      /* State */
+      let stars = new Set();
+      try {
+        const savedStars = JSON.parse(store.get('ledgerStars', '[]'));
+        if (Array.isArray(savedStars)) stars = new Set(savedStars);
+      } catch (e) {
+        stars = new Set();
+      }
+
+      const state = {
+        active: 'none',
+        order: 5,
+        dir: -1,
+        strictPE: false,
+        includeEtfs: false,
+        includeOtc: false,
+        limit: 100,
+        sizeBand: 'all'
+      };
+
+      const INPUT_IDS = ['f5', 'f15', 'f6', 'f7', 'f4', 'f14', 'f8', 'f9', 'f16', 'f17', 'f19', 'f23'];
+      const SELECT_IDS = ['market', 'sector', 'securityType', 'businessSector', 'industry', 'changeView'];
+      const ALL_CONTROL_IDS = [...SELECT_IDS, ...INPUT_IDS, 'q'];
+
+      /* DOM refs */
+      const el = (id) => document.getElementById(id);
+      const tbody = el('tbody');
+      const headerRow = el('headerRow');
+      const tableWrap = el('tableWrap');
+      const toastEl = el('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 3000);
+      }
+
+      /* Font scaler (14px - 24px, default 16px for crisp Canvas & desktop legibility) */
+      let fontSize = parseInt(store.get('ledgerFont', '16'), 10);
+      if (Number.isNaN(fontSize) || fontSize < 14 || fontSize > 24) fontSize = 16;
+
+      function applyFont() {
+        document.documentElement.style.fontSize = (fontSize / 16) * 100 + '%';
+        el('fontDown').disabled = fontSize <= 14;
+        el('fontUp').disabled = fontSize >= 24;
+        store.set('ledgerFont', String(fontSize));
+      }
+
+      el('fontDown').addEventListener('click', () => {
+        if (fontSize > 14) {
+          fontSize -= 1;
+          applyFont();
+        }
+      });
+      el('fontUp').addEventListener('click', () => {
+        if (fontSize < 24) {
+          fontSize += 1;
+          applyFont();
+        }
+      });
+
+      /* Populate dynamic dropdowns from current dataset */
+      function fillSelect(selectId, defaultLabel, values, extraOptions) {
+        const sel = el(selectId);
+        const prev = sel.value;
+        sel.innerHTML = '';
+        const opt0 = document.createElement('option');
+        opt0.value = '';
+        opt0.textContent = defaultLabel;
+        sel.appendChild(opt0);
+
+        (extraOptions || []).forEach((item) => {
+          const o = document.createElement('option');
+          o.value = item.value;
+          o.textContent = item.label;
+          sel.appendChild(o);
+        });
+
+        values.forEach((v) => {
+          const o = document.createElement('option');
+          o.value = v;
+          o.textContent = v;
+          sel.appendChild(o);
+        });
+
+        if (Array.from(sel.options).some((o) => o.value === prev)) {
+          sel.value = prev;
+        }
+      }
+
+      function populateDropdowns() {
+        const uniq = (idx) => Array.from(new Set(rows.map((r) => r[idx]).filter(Boolean))).sort();
+        fillSelect('sector', 'All countries', uniq(2));
+        fillSelect('securityType', 'All types', uniq(13), [
+          { value: '__COMMON_ADR__', label: 'Common stocks + ADRs' }
+        ]);
+        fillSelect('businessSector', 'All sectors', uniq(14));
+        fillSelect('industry', 'All industries', uniq(15));
+      }
+
+      /* Build sortable table headers */
+      function buildTableHeaders() {
+        headerRow.innerHTML = '';
+        COLUMNS.forEach((col) => {
+          const th = document.createElement('th');
+          th.tabIndex = 0;
+          if (col.type === 'text') th.classList.add('text-col');
+          th.dataset.colKey = String(col.key);
+
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = col.label;
+          th.appendChild(labelSpan);
+
+          const ind = document.createElement('span');
+          ind.className = 'sort-ind';
+          if (state.order === col.key) {
+            ind.textContent = state.dir === 1 ? '↑' : '↓';
+          }
+          th.appendChild(ind);
+
+          const toggleSort = () => {
+            if (state.order === col.key) {
+              state.dir = -state.dir;
+            } else {
+              state.order = col.key;
+              state.dir = col.type === 'text' ? 1 : -1;
+            }
+            saveState();
+            render();
+          };
+          th.addEventListener('click', toggleSort);
+          th.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleSort();
+            }
+          });
+          headerRow.appendChild(th);
+        });
+      }
+
+      /* Numeric input reader */
+      function numVal(id) {
+        const raw = el(id).value.trim();
+        if (raw === '') return null;
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      /* Base universe filter (market + ETF + OTC) */
+      function getUniverseRows() {
+        const market = el('market').value;
+        return rows.filter((r) => {
+          const ex = (r[10] || '').toUpperCase();
+          const idxs = (r[11] || '').split(',').map((s) => s.trim());
+          const isEtf = Boolean(r[12]);
+
+          if (!state.includeEtfs && isEtf) return false;
+
+          if (market === 'OTC only') return ex === 'OTC';
+          if (ex === 'OTC' && !state.includeOtc) return false;
+          if (market === 'NYSE') return ex === 'NYSE' || (state.includeOtc && ex === 'OTC');
+          if (market === 'NASDAQ') return ex === 'NASDAQ' || (state.includeOtc && ex === 'OTC');
+          if (market === 'NASDAQ + NYSE') return ex === 'NASDAQ' || ex === 'NYSE' || (state.includeOtc && ex === 'OTC');
+          if (market === 'S&P 500' || market === 'Nasdaq-100' || market === 'Dow 30') {
+            return idxs.includes(market);
+          }
+          return true;
+        });
+      }
+
+      /* Evaluate active numeric rules against a row -> 'pass' | 'fail' | 'insufficient' */
+      function evaluateRules(r, ruleSet, strictPE) {
+        let missing = false;
+        const check = (val, limit, op) => {
+          if (limit === null || limit === undefined) return true;
+          if (val === null || val === undefined || Number.isNaN(val)) {
+            missing = true;
+            return true;
+          }
+          if (op === '>=') return val >= limit;
+          if (op === '>') return val > limit;
+          if (op === '<=') return val <= limit;
+          if (op === '<') return val < limit;
+          return true;
+        };
+
+        /* Positive P/E required when a max P/E rule is active */
+        if (ruleSet.f6 !== null && ruleSet.f6 !== undefined) {
+          if (r[6] === null || r[6] === undefined) {
+            missing = true;
+          } else if (r[6] <= 0) {
+            return 'fail';
+          }
+        }
+
+        const checks = [
+          check(r[5], ruleSet.f5, '>='),
+          check(r[5], ruleSet.f15, '<'),
+          check(r[6], ruleSet.f6, strictPE ? '<' : '<='),
+          check(r[7], ruleSet.f7, '<='),
+          check(r[4], ruleSet.f4, '>='),
+          check(r[4], ruleSet.f14, '<='),
+          check(r[8], ruleSet.f8, '>'),
+          check(r[9], ruleSet.f9, '>='),
+          check(r[16], ruleSet.f16, '>='),
+          check(r[17], ruleSet.f17, '<='),
+          check(r[19], ruleSet.f19, '<='),
+          check(r[23], ruleSet.f23, '<=')
+        ];
+
+        if (checks.some((ok) => !ok)) return 'fail';
+        if (missing) return 'insufficient';
+        return 'pass';
+      }
+
+      function currentNumericRules() {
+        const obj = {};
+        INPUT_IDS.forEach((id) => {
+          obj[id] = numVal(id);
+        });
+        return obj;
+      }
+
+      function passesClassifications(r) {
+        const country = el('sector').value;
+        const secType = el('securityType').value;
+        const bizSector = el('businessSector').value;
+        const industry = el('industry').value;
+        const q = el('q').value.trim().toLowerCase();
+
+        if (country && r[2] !== country) return false;
+        if (secType === '__COMMON_ADR__') {
+          if (r[13] !== 'Common stock' && r[13] !== 'ADR') return false;
+        } else if (secType && r[13] !== secType) {
+          return false;
+        }
+        if (bizSector && r[14] !== bizSector) return false;
+        if (industry && r[15] !== industry) return false;
+        if (q) {
+          const hay = (r[0] + ' ' + r[1]).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }
+
+      /* Preset definitions */
+      const PRESETS = {
+        value: { rules: { f6: 15, f7: 1.5 }, strictPE: false, order: 7, dir: 1 },
+        quality: { rules: { f8: 20, f6: 25 }, strictPE: true, order: 8, dir: -1 },
+        income: { rules: { f4: 3, f14: 8, f6: 20 }, strictPE: true, order: 4, dir: -1 },
+        all3: { rules: { f6: 15, f7: 1.5, f8: 20, f4: 3, f14: 8 }, strictPE: false, order: 7, dir: -1 },
+        none: { rules: {}, strictPE: false, order: 5, dir: -1 },
+        watchlist: { rules: {}, strictPE: false, order: 5, dir: -1 }
+      };
+
+      const STRATEGY_FIELDS = ['f6', 'f7', 'f4', 'f14', 'f8', 'f9'];
+
+      function computePresetCounts(universeRows) {
+        const preserved = {
+          f5: numVal('f5'),
+          f15: numVal('f15'),
+          f16: numVal('f16'),
+          f17: numVal('f17'),
+          f19: numVal('f19'),
+          f23: numVal('f23')
+        };
+
+        Object.keys(PRESETS).forEach((key) => {
+          let count = 0;
+          const p = PRESETS[key];
+          const merged = Object.assign({}, preserved, p.rules);
+          universeRows.forEach((r) => {
+            if (!passesClassifications(r)) return;
+            if (key === 'watchlist' && !stars.has(r[0])) return;
+            if (evaluateRules(r, merged, p.strictPE) === 'pass') count += 1;
+          });
+          const badge = el('cnt-' + key);
+          if (badge) badge.textContent = count.toLocaleString();
+        });
+      }
+
+      /* Formatting helpers */
+      function fmtNum(val, decimals) {
+        if (val === null || val === undefined || Number.isNaN(val)) return '<span class="muted-dash">—</span>';
+        return Number(val).toLocaleString(undefined, {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function googleFinanceUrl(ticker, exchange) {
+        const cleanTicker = String(ticker || '').replace(/-/g, '.');
+        const ex = String(exchange || '').toUpperCase() === 'OTC' ? 'OTCMKTS' : String(exchange || '').toUpperCase();
+        return 'https://www.google.com/finance/quote/' + encodeURIComponent(cleanTicker) + ':' + encodeURIComponent(ex);
+      }
+
+      function median(nums) {
+        if (!nums.length) return null;
+        const sorted = nums.slice().sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      }
+
+      /* Persist screener state */
+      function saveState() {
+        const pairs = ALL_CONTROL_IDS.map((id) => [id, el(id).value]);
+        const payload = {
+          active: state.active,
+          order: state.order,
+          dir: state.dir,
+          strictPE: state.strictPE,
+          includeEtfs: state.includeEtfs,
+          includeOtc: state.includeOtc,
+          sizeBand: state.sizeBand,
+          controls: pairs
+        };
+        store.set('exchangeScreenV2', JSON.stringify(payload));
+      }
+
+      function restoreState() {
+        const raw = store.get('exchangeScreenV2', null);
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed.active) state.active = parsed.active;
+          if (typeof parsed.order === 'number') state.order = parsed.order;
+          if (parsed.dir === 1 || parsed.dir === -1) state.dir = parsed.dir;
+          state.strictPE = Boolean(parsed.strictPE);
+          state.includeEtfs = Boolean(parsed.includeEtfs);
+          state.includeOtc = Boolean(parsed.includeOtc);
+          if (parsed.sizeBand) state.sizeBand = parsed.sizeBand;
+          if (Array.isArray(parsed.controls)) {
+            parsed.controls.forEach(([id, val]) => {
+              const node = el(id);
+              if (node && typeof val === 'string') node.value = val;
+            });
+          }
+        } catch (e) {
+          /* ignore malformed storage */
+        }
+      }
+
+      /* Main render */
+      let lastFiltered = [];
+
+      function render() {
+        const market = el('market').value;
+        el('otcToggle').classList.toggle('hidden', market === 'OTC only');
+        el('etfToggle').textContent = 'Include ETFs · ' + (state.includeEtfs ? 'On' : 'Off');
+        el('etfToggle').setAttribute('aria-pressed', String(state.includeEtfs));
+        el('etfToggle').classList.toggle('on', state.includeEtfs);
+
+        el('otcState').textContent = state.includeOtc ? 'On' : 'Off';
+        el('otcToggle').setAttribute('aria-pressed', String(state.includeOtc));
+        el('otcToggle').classList.toggle('on', state.includeOtc);
+
+        el('lbl-f6').textContent = state.strictPE ? 'P/E below' : 'Max P/E';
+
+        document.querySelectorAll('#sizes .size-btn').forEach((btn) => {
+          btn.classList.toggle('on', btn.dataset.size === state.sizeBand);
+        });
+        document.querySelectorAll('#presets button').forEach((btn) => {
+          btn.classList.toggle('on', btn.dataset.preset === state.active);
+        });
+
+        const universeRows = getUniverseRows();
+        const posPeRows = universeRows.filter((r) => typeof r[6] === 'number' && r[6] > 0);
+        const nyseCount = universeRows.filter((r) => r[10] === 'NYSE').length;
+        const nasdaqCount = universeRows.filter((r) => r[10] === 'NASDAQ').length;
+        const otcCount = universeRows.filter((r) => r[10] === 'OTC').length;
+
+        let coverageText =
+          universeRows.length.toLocaleString() +
+          ' listings before filters (NYSE ' + nyseCount.toLocaleString() +
+          ' / Nasdaq ' + nasdaqCount.toLocaleString() +
+          (otcCount ? ' / OTC ' + otcCount.toLocaleString() : '') +
+          ' / USD) · ' + posPeRows.length.toLocaleString() + ' with positive P/E';
+
+        const bizSector = el('businessSector').value;
+        const industry = el('industry').value;
+        if (bizSector || industry) {
+          const peerPes = universeRows
+            .filter((r) => (!bizSector || r[14] === bizSector) && (!industry || r[15] === industry))
+            .map((r) => r[6])
+            .filter((v) => typeof v === 'number' && v > 0);
+          const med = median(peerPes);
+          if (med !== null) {
+            coverageText += ' · Peer median P/E: ' + med.toFixed(2);
+          }
+        }
+        el('coverage').textContent = coverageText;
+
+        computePresetCounts(universeRows);
+
+        const rules = currentNumericRules();
+        const changeView = el('changeView').value;
+        const showNewOnly = changeView === 'new';
+        el('changeNotice').classList.toggle('show', showNewOnly && !previousTickers);
+
+        let passed = [];
+        let failedCount = 0;
+        let insufficientCount = 0;
+
+        universeRows.forEach((r) => {
+          if (!passesClassifications(r)) return;
+          if (state.active === 'watchlist' && !stars.has(r[0])) return;
+          const verdict = evaluateRules(r, rules, state.strictPE);
+          if (verdict === 'pass') {
+            if (showNewOnly) {
+              if (previousTickers && !previousTickers.has(r[0])) {
+                passed.push(r);
+              }
+            } else {
+              passed.push(r);
+            }
+          } else if (verdict === 'fail') {
+            failedCount += 1;
+          } else {
+            insufficientCount += 1;
+          }
+        });
+
+        /* Sort (nulls always last) */
+        const colKey = state.order;
+        const dir = state.dir;
+        passed.sort((a, b) => {
+          const va = a[colKey];
+          const vb = b[colKey];
+          const aNull = va === null || va === undefined || va === '';
+          const bNull = vb === null || vb === undefined || vb === '';
+          if (aNull && bNull) return a[0].localeCompare(b[0]);
+          if (aNull) return 1;
+          if (bNull) return -1;
+          if (typeof va === 'string' || typeof vb === 'string') {
+            return String(va).localeCompare(String(vb)) * dir;
+          }
+          if (va === vb) return a[0].localeCompare(b[0]);
+          return (va - vb) * dir;
+        });
+
+        lastFiltered = passed;
+        el('count').textContent = passed.length.toLocaleString();
+        el('assessment').textContent =
+          'Current screen · ' +
+          passed.length.toLocaleString() + ' passed · ' +
+          failedCount.toLocaleString() + ' failed a rule · ' +
+          insufficientCount.toLocaleString() + ' insufficient data';
+
+        buildTableHeaders();
+
+        const visible = passed.slice(0, state.limit);
+        if (!visible.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="' + COLUMNS.length + '" class="empty-state">' +
+            (state.active === 'watchlist'
+              ? 'No starred tickers match the current filters. Click ☆ next to any company to add it to your watchlist.'
+              : 'No listings match the current filters. Try loosening a numeric rule or clicking Reset.') +
+            '</td></tr>';
+        } else {
+          const html = visible.map((r) => {
+            const isStarred = stars.has(r[0]);
+            const yieldHtml =
+              r[4] === null || r[4] === undefined
+                ? '<span class="muted-dash">—</span>'
+                : '<span class="' + (r[4] > 0 ? 'up' : r[4] < 0 ? 'down' : '') + '">' + fmtNum(r[4], 2) + '%</span>';
+
+            return (
+              '<tr>' +
+                '<td>' +
+                  '<div class="company-cell">' +
+                    '<button type="button" class="star-btn' + (isStarred ? ' starred' : '') + '" data-ticker="' + escapeHtml(r[0]) + '" aria-label="Toggle watchlist for ' + escapeHtml(r[0]) + '">' +
+                      (isStarred ? '★' : '☆') +
+                    '</button>' +
+                    '<div class="company-meta">' +
+                      '<div class="company-top">' +
+                        '<span class="ticker">' + escapeHtml(r[0]) + '</span>' +
+                        '<span class="exch-tag">' + escapeHtml(r[10] || '—') + '</span>' +
+                      '</div>' +
+                      '<a class="company-link" href="' + googleFinanceUrl(r[0], r[10]) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(r[1]) + '</a>' +
+                    '</div>' +
+                  '</div>' +
+                '</td>' +
+                '<td>' + (r[3] !== null && r[3] !== undefined ? '$' + fmtNum(r[3], 2) : '<span class="muted-dash">—</span>') + '</td>' +
+                '<td>' + (r[23] !== null && r[23] !== undefined ? fmtNum(r[23], 2) + '%' : '<span class="muted-dash">—</span>') + '</td>' +
+                '<td>' + fmtNum(r[5], 2) + '</td>' +
+                '<td>' + fmtNum(r[6], 2) + '</td>' +
+                '<td>' + fmtNum(r[7], 2) + '</td>' +
+                '<td>' + yieldHtml + '</td>' +
+                '<td>' + (r[8] !== null && r[8] !== undefined ? fmtNum(r[8], 2) + '%' : '<span class="muted-dash">—</span>') + '</td>' +
+                '<td>' + fmtNum(r[9], 2) + '</td>' +
+                '<td class="text-col">' + escapeHtml(r[13] || '—') + '</td>' +
+                '<td>' + fmtNum(r[16], 2) + '</td>' +
+                '<td>' + fmtNum(r[17], 2) + '</td>' +
+                '<td>' + (r[19] !== null && r[19] !== undefined ? fmtNum(r[19], 2) + '%' : '<span class="muted-dash">—</span>') + '</td>' +
+                '<td class="text-col">' + escapeHtml(r[20] || '—') + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+          tbody.innerHTML = html;
+        }
+
+        el('showingInfo').textContent = passed.length
+          ? 'Showing ' + visible.length.toLocaleString() + ' of ' + passed.length.toLocaleString() + ' matches'
+          : 'Showing 0 matches';
+        el('more').classList.toggle('hidden', visible.length >= passed.length);
+      }
+
+      /* Event Delegation for Watchlist Stars (preserves scroll) */
+      tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.star-btn');
+        if (!btn) return;
+        const ticker = btn.dataset.ticker;
+        const top = tableWrap.scrollTop;
+        const left = tableWrap.scrollLeft;
+        if (stars.has(ticker)) {
+          stars.delete(ticker);
+        } else {
+          stars.add(ticker);
+        }
+        store.set('ledgerStars', JSON.stringify(Array.from(stars)));
+        render();
+        tableWrap.scrollTop = top;
+        tableWrap.scrollLeft = left;
+      });
+
+      /* Market Cap Bands */
+      document.querySelectorAll('#sizes .size-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const size = btn.dataset.size;
+          state.sizeBand = size;
+          if (size === 'small') {
+            el('f5').value = '0.3';
+            el('f15').value = '2';
+          } else if (size === 'mid') {
+            el('f5').value = '2';
+            el('f15').value = '10';
+          } else if (size === 'large') {
+            el('f5').value = '10';
+            el('f15').value = '';
+          } else {
+            el('f5').value = '';
+            el('f15').value = '';
+          }
+          state.limit = 100;
+          saveState();
+          render();
+        });
+      });
+
+      /* Strategy Presets */
+      document.querySelectorAll('#presets button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.preset;
+          const preset = PRESETS[key];
+          state.active = key;
+          state.strictPE = preset.strictPE;
+          state.order = preset.order;
+          state.dir = preset.dir;
+          state.limit = 100;
+
+          STRATEGY_FIELDS.forEach((fid) => {
+            el(fid).value = preset.rules[fid] !== undefined ? String(preset.rules[fid]) : '';
+          });
+
+          saveState();
+          render();
+        });
+      });
+
+      /* Toggles */
+      el('etfToggle').addEventListener('click', () => {
+        state.includeEtfs = !state.includeEtfs;
+        state.limit = 100;
+        saveState();
+        render();
+      });
+
+      el('otcToggle').addEventListener('click', () => {
+        state.includeOtc = !state.includeOtc;
+        state.limit = 100;
+        saveState();
+        render();
+      });
+
+      /* Reset */
+      el('reset').addEventListener('click', () => {
+        el('market').value = 'NASDAQ + NYSE';
+        el('sector').value = '';
+        el('securityType').value = '';
+        el('businessSector').value = '';
+        el('industry').value = '';
+        el('changeView').value = 'all';
+        el('q').value = '';
+        INPUT_IDS.forEach((id) => {
+          el(id).value = '';
+        });
+        state.active = 'none';
+        state.order = 5;
+        state.dir = -1;
+        state.strictPE = false;
+        state.includeEtfs = false;
+        state.includeOtc = false;
+        state.sizeBand = 'all';
+        state.limit = 100;
+        saveState();
+        render();
+        showToast('Filters reset to defaults');
+      });
+
+      /* Pagination */
+      el('more').addEventListener('click', () => {
+        state.limit += 100;
+        render();
+      });
+
+      /* Control Listeners */
+      ALL_CONTROL_IDS.forEach((id) => {
+        const node = el(id);
+        const evt = node.tagName === 'SELECT' ? 'change' : 'input';
+        node.addEventListener(evt, () => {
+          if (id === 'f5' || id === 'f15') {
+            state.sizeBand = 'custom';
+          }
+          state.limit = 100;
+          saveState();
+          render();
+        });
+      });
+
+      /* CSV Export (23 columns with formula-injection escaping) */
+      const CSV_HEADERS = [
+        'Ticker', 'Company', 'Country', 'Price USD', 'Yield %', 'Cap $B',
+        'P/E', 'P/B', 'Operating margin %', 'Revenue $B', 'Exchange',
+        'Indexes', 'ETF', 'Security type',
+        'Avg daily dollar volume (3 sessions, USD millions)',
+        'Debt/EBITDA', 'Interest coverage', 'Dividend payout %',
+        'Payout basis', 'Coverage FY end', 'Volatility (1M) %', 'Change', 'Retrieved'
+      ];
+
+      function csvCell(val) {
+        if (val === null || val === undefined) return '';
+        let s = String(val);
+        if (/^[=+@-]/.test(s)) s = "'" + s;
+        if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+
+      el('exportCsv').addEventListener('click', () => {
+        const lines = [CSV_HEADERS.map(csvCell).join(',')];
+        lastFiltered.forEach((r) => {
+          const changeLabel = previousTickers ? (previousTickers.has(r[0]) ? 'Existing' : 'New') : '';
+          const rowOut = [
+            r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10],
+            r[11], r[12] ? 'Yes' : 'No', r[13], r[16], r[17], r[18], r[19],
+            r[20], r[21], r[23], changeLabel, retrievedTimestamp
+          ];
+          lines.push(rowOut.map(csvCell).join(','));
+        });
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'screen.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported ' + lastFiltered.length.toLocaleString() + ' rows to screen.csv');
+      });
+
+      /* CSV / JSON Import */
+      function parseCsvLine(line) {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              cur += '"';
+              i += 1;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            out.push(cur);
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function toNum(v) {
+        if (v === null || v === undefined) return null;
+        const s = String(v).replace(/^'/, '').replace(/[$,%\s,]/g, '');
+        if (!s || s === '—' || s === '-') return null;
+        const n = Number(s);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      el('importBtn').addEventListener('click', () => el('importFile').click());
+      el('importFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = String(reader.result || '').trim();
+            let parsedRows = [];
+            if (file.name.toLowerCase().endsWith('.json') || text.startsWith('[')) {
+              const json = JSON.parse(text);
+              if (Array.isArray(json) && json.length && Array.isArray(json[0])) {
+                parsedRows = json;
+              } else {
+                throw new Error('Expected a JSON array of 24-element row tuples.');
+              }
+            } else {
+              const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+              if (lines.length < 2) throw new Error('CSV has no data rows.');
+              const headers = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
+              const idxOf = (name) => headers.findIndex((h) => h.includes(name));
+              const cTicker = Math.max(0, idxOf('ticker'));
+              const cCompany = Math.max(1, idxOf('company'));
+              const cCountry = idxOf('country');
+              const cPrice = idxOf('price');
+              const cYield = idxOf('yield');
+              const cCap = idxOf('cap');
+              const cPe = idxOf('p/e');
+              const cPb = idxOf('p/b');
+              const cOp = idxOf('operating margin');
+              const cRev = idxOf('revenue');
+              const cExch = idxOf('exchange');
+              const cIdx = idxOf('index');
+              const cEtf = idxOf('etf');
+              const cType = idxOf('security type');
+              const cVol = idxOf('avg daily');
+              const cDebt = idxOf('debt/ebitda');
+              const cCov = idxOf('interest coverage');
+              const cPay = idxOf('payout %');
+              const cBasis = idxOf('payout basis');
+              const cFy = idxOf('coverage fy');
+              const cVol1m = idxOf('volatility');
+
+              for (let i = 1; i < lines.length; i++) {
+                const cols = parseCsvLine(lines[i]);
+                const ticker = (cols[cTicker] || '').replace(/^'/, '').trim();
+                if (!ticker) continue;
+                const get = (idx) => (idx >= 0 && cols[idx] !== undefined ? cols[idx].replace(/^'/, '').trim() : '');
+                parsedRows.push([
+                  ticker,
+                  get(cCompany) || ticker,
+                  get(cCountry),
+                  toNum(get(cPrice)),
+                  toNum(get(cYield)),
+                  toNum(get(cCap)),
+                  toNum(get(cPe)),
+                  toNum(get(cPb)),
+                  toNum(get(cOp)),
+                  toNum(get(cRev)),
+                  get(cExch) || 'NYSE',
+                  get(cIdx),
+                  /^(yes|true|1)$/i.test(get(cEtf)),
+                  get(cType) || 'Common stock',
+                  '',
+                  '',
+                  toNum(get(cVol)),
+                  toNum(get(cDebt)),
+                  toNum(get(cCov)),
+                  toNum(get(cPay)),
+                  get(cBasis),
+                  get(cFy),
+                  [],
+                  toNum(get(cVol1m))
+                ]);
+              }
+            }
+
+            if (!parsedRows.length) throw new Error('No valid rows found in file.');
+            previousTickers = new Set(rows.map((r) => r[0]));
+            rows = parsedRows;
+            retrievedTimestamp = new Date().toISOString();
+            el('snapshotDate').textContent = 'Imported: ' + file.name;
+            populateDropdowns();
+            state.limit = 100;
+            render();
+            showToast('Loaded ' + rows.length.toLocaleString() + ' listings from ' + file.name);
+          } catch (err) {
+            showToast('Import failed: ' + (err && err.message ? err.message : 'Invalid file format'));
+          } finally {
+            el('importFile').value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      /* Initialize */
+      applyFont();
+      populateDropdowns();
+      restoreState();
+      render();
+    })();
+  </script>
+</body>
+</html>
